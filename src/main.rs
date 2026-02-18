@@ -1,9 +1,16 @@
 use anyhow::{Context, Result};
 use std::env;
+use std::io::ErrorKind;
 
 #[tokio::main]
 async fn main() -> Result<()> {
-    dotenvy::dotenv().context("loading .env file")?;
+    if let Err(err) = dotenvy::dotenv() {
+        if err.not_found() {
+            eprintln!("Warning: .env file not found");
+        } else {
+            return Err(err.into());
+        }
+    }
     tracing_subscriber::fmt::init();
     let database_url = env::var("DATABASE_URL").context("loading DATABASE_URL from env")?;
     let secret = env::var("SECRET").context("loading SECRET from env")?;
