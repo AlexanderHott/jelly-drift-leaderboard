@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jelly Drift Leaderboard</title>
+</head>
+<body>
+  <h1>Jelly Drift Leaderboard</h1>
+
+  {% if leaderboards | length == 0 %}
+    <p>No leaderboard entries yet.</p>
+  {% else %}
+    {% for race_map, entries in leaderboards %}
+      <section>
+        <h2>{{ race_map }}</h2>
+        <ol>
+          {% for entry in entries %}
+            <li>
+              <strong>{{ entry.runner_name }}</strong>
+              ({{ entry.race_time_ms }} ms)
+              - {{ entry.runner_message }}
+            </li>
+          {% endfor %}
+        </ol>
+      </section>
+    {% endfor %}
+  {% endif %}
+</body>
+</html>

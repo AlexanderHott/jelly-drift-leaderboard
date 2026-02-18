@@ -15,6 +15,7 @@ use tokio::task::JoinHandle;
 type HmacSha256 = Hmac<Sha256>;
 
 const API_PATH: &str = "/api/v1/leaderboard";
+const ROOT_PATH: &str = "/";
 const TEST_SECRET: &str = "test-secret";
 
 struct TestServer {
@@ -223,6 +224,43 @@ async fn leaderboard_returns_top_3_per_map() {
         })
         .collect();
     assert_eq!(top_names, vec!["runner_2", "runner_4", "runner_1"]);
+}
+
+#[tokio::test]
+async fn root_page_renders_leaderboard_html() {
+    let server = spawn_test_server().await;
+    let now = now_unix_seconds();
+
+    let payload = SubmitPayload::new("ott", "drifting", "volcano", 8421, now, TEST_SECRET);
+    let submit = server
+        .client
+        .post(server.url(API_PATH))
+        .json(&payload)
+        .send()
+        .await
+        .expect("submit request should complete");
+    assert_eq!(submit.status(), StatusCode::CREATED);
+
+    let response = server
+        .client
+        .get(server.url(ROOT_PATH))
+        .send()
+        .await
+        .expect("root request should complete");
+    assert_eq!(response.status(), StatusCode::OK);
+    assert_eq!(
+        response
+            .headers()
+            .get(reqwest::header::CONTENT_TYPE)
+            .and_then(|value| value.to_str().ok()),
+        Some("text/html; charset=utf-8")
+    );
+
+    let body = response.text().await.expect("root response should be text");
+    assert!(body.contains("Jelly Drift Leaderboard"));
+    assert!(body.contains("volcano"));
+    assert!(body.contains("ott"));
+    assert!(body.contains("drifting"));
 }
 
 async fn spawn_test_server() -> TestServer {

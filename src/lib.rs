@@ -1,5 +1,5 @@
 use anyhow::{Context, Result};
-use axum::{Json, Router, extract::State, http::StatusCode, routing::get};
+use axum::{Json, Router, extract::State, http::StatusCode, response::Html, routing::get};
 use hmac::{Hmac, Mac};
 use serde::{Deserialize, Serialize};
 use sha2::Sha256;
@@ -12,6 +12,7 @@ use std::{
     str::FromStr,
     time::{SystemTime, UNIX_EPOCH},
 };
+use tera::{Context as TeraContext, Tera};
 
 const MAX_SUBMITTED_AT_SKEW_SECONDS: i64 = 300;
 
@@ -21,6 +22,7 @@ type HmacSha256 = Hmac<Sha256>;
 pub struct AppState {
     db_pool: SqlitePool,
     secret: String,
+    template_glob: String,
 }
 
 #[derive(Debug, Deserialize)]
@@ -83,11 +85,19 @@ pub async fn build_state(database_url: &str, secret: String) -> Result<AppState>
         .await
         .context("running migrations")?;
 
-    Ok(AppState { db_pool, secret })
+    let template_glob = "templates/**/*.html".to_string();
+    Tera::new(&template_glob).context("loading templates")?;
+
+    Ok(AppState {
+        db_pool,
+        secret,
+        template_glob,
+    })
 }
 
 pub fn build_router(state: AppState) -> Router {
     Router::new()
+        .route("/", get(get_root))
         .route(
             "/api/v1/leaderboard",
             get(get_leaderboard).post(submit_leaderboard),
@@ -140,6 +150,28 @@ async fn submit_leaderboard(
 async fn get_leaderboard(
     State(state): State<AppState>,
 ) -> Result<Json<LeaderboardResponse>, (StatusCode, Json<ErrorResponse>)> {
+    let leaderboards = load_leaderboards(&state.db_pool).await?;
+    Ok(Json(LeaderboardResponse { leaderboards }))
+}
+
+async fn get_root(
+    State(state): State<AppState>,
+) -> Result<Html<String>, (StatusCode, Json<ErrorResponse>)> {
+    let leaderboards = load_leaderboards(&state.db_pool).await?;
+
+    let mut context = TeraContext::new();
+    context.insert("leaderboards", &leaderboards);
+    let html = Tera::new(&state.template_glob)
+        .map_err(internal_error)?
+        .render("index.html", &context)
+        .map_err(internal_error)?;
+
+    Ok(Html(html))
+}
+
+async fn load_leaderboards(
+    db_pool: &SqlitePool,
+) -> Result<BTreeMap<String, Vec<LeaderboardEntry>>, (StatusCode, Json<ErrorResponse>)> {
     let rows: Vec<LeaderboardRow> = sqlx::query_as(
         r#"
         SELECT id, runner_name, runner_message, race_map, race_time_ms
@@ -160,7 +192,7 @@ async fn get_leaderboard(
         ORDER BY race_map, race_time_ms, id;
         "#,
     )
-    .fetch_all(&state.db_pool)
+    .fetch_all(db_pool)
     .await
     .map_err(internal_error)?;
 
@@ -177,7 +209,7 @@ async fn get_leaderboard(
             });
     }
 
-    Ok(Json(LeaderboardResponse { leaderboards }))
+    Ok(leaderboards)
 }
 
 fn build_canonical_message(payload: &SubmitLeaderboardRequest) -> String {
