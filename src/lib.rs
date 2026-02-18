@@ -117,6 +117,7 @@ pub async fn build_state(database_url: &str, secret: String) -> Result<AppState>
 pub fn build_router(state: AppState) -> Router {
     Router::new()
         .route("/", get(get_root))
+        .route("/{design_id}", get(get_design))
         .route(
             "/api/v1/leaderboard",
             get(get_leaderboard).post(submit_leaderboard),
@@ -177,6 +178,16 @@ async fn get_root(
     State(state): State<AppState>,
 ) -> Result<Html<String>, (StatusCode, Json<ErrorResponse>)> {
     render_template(&state, "index.html").await
+}
+
+async fn get_design(
+    State(state): State<AppState>,
+    Path(design_id): Path<u32>,
+) -> Result<Html<String>, (StatusCode, Json<ErrorResponse>)> {
+    if !(1..=5).contains(&design_id) {
+        return Err(bad_request("design_id must be between 1 and 5"));
+    }
+    render_template(&state, &format!("design{design_id}.html")).await
 }
 
 async fn render_template(

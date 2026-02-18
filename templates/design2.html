@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>~*~ JELLY DRIFT LEADERBOARD ~*~</title>
+  <link rel="icon" href="https://github.com/alexzorzella/Jelly-Drift/blob/116c3d9272f2f4e4a00e8ffcc187b1f65fe782e8/Assets/Texture2D/Jelly%20Drift.png?raw=true">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=VT323&family=Press+Start+2P&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'VT323', monospace;
+      font-size: 16px;
+      line-height: 1.4;
+      background: #008080;
+      color: #000;
+    }
+
+    .page-border {
+      max-width: 800px;
+      margin: 16px auto;
+      border: 3px outset #c0c0c0;
+      background: #c0c0c0;
+    }
+
+    .titlebar {
+      background: linear-gradient(90deg, #000080, #1084d0);
+      color: #fff;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 10px;
+      padding: 4px 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .titlebar-buttons {
+      display: flex;
+      gap: 2px;
+    }
+    .titlebar-buttons span {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      background: #c0c0c0;
+      border: 1.5px outset #c0c0c0;
+      text-align: center;
+      line-height: 12px;
+      font-family: 'VT323', monospace;
+      font-size: 12px;
+      color: #000;
+      cursor: default;
+    }
+
+    .content-area {
+      border: 2px inset #c0c0c0;
+      margin: 4px;
+      background: #fff;
+      padding: 16px;
+    }
+
+    .welcome {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .welcome h1 {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 16px;
+      color: #000080;
+      margin-bottom: 4px;
+    }
+
+    .welcome .subtitle {
+      font-size: 14px;
+      color: #808080;
+    }
+
+    hr.fancy {
+      border: none;
+      height: 2px;
+      background: linear-gradient(90deg, #fff, #000080, #008080, #000080, #fff);
+      margin: 12px 0;
+    }
+
+    .marquee-bar {
+      background: #000;
+      color: #0f0;
+      padding: 4px 0;
+      overflow: hidden;
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+    .marquee-bar .scroll-text {
+      display: inline-block;
+      white-space: nowrap;
+      animation: marquee 20s linear infinite;
+    }
+    @keyframes marquee {
+      0%   { transform: translateX(100%); }
+      100% { transform: translateX(-100%); }
+    }
+
+    .construction {
+      text-align: center;
+      font-size: 12px;
+      color: #808080;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .construction .cone {
+      display: inline-block;
+      width: 0;
+      height: 0;
+      border-left: 6px solid transparent;
+      border-right: 6px solid transparent;
+      border-bottom: 12px solid #ff8800;
+    }
+
+    .counter-box {
+      text-align: center;
+      margin: 12px 0;
+      font-size: 13px;
+      color: #808080;
+    }
+    .counter-box .digits {
+      display: inline-flex;
+      gap: 1px;
+      margin-left: 4px;
+    }
+    .counter-box .digits span {
+      background: #000;
+      color: #0f0;
+      padding: 2px 5px;
+      font-family: 'VT323', monospace;
+      font-size: 16px;
+    }
+
+    .info-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 8px;
+    }
+    .info-table td {
+      padding: 2px 8px;
+      font-size: 14px;
+      border-bottom: 1px dotted #c0c0c0;
+    }
+    .info-table td:first-child {
+      font-weight: bold;
+      color: #000080;
+      width: 140px;
+    }
+
+    .map-section {
+      margin-bottom: 20px;
+      border: 2px inset #c0c0c0;
+      background: #f0f0f0;
+    }
+
+    .map-header {
+      background: linear-gradient(90deg, #000080, #4040c0);
+      color: #fff;
+      padding: 3px 8px;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 9px;
+      letter-spacing: 0.05em;
+    }
+
+    .map-body {
+      padding: 8px;
+    }
+
+    table.lb {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    table.lb th {
+      text-align: left;
+      font-size: 13px;
+      padding: 3px 6px;
+      background: #c0c0c0;
+      border: 1px outset #c0c0c0;
+      color: #000;
+    }
+
+    table.lb th:last-child {
+      text-align: right;
+    }
+
+    table.lb td {
+      padding: 3px 6px;
+      border-bottom: 1px solid #ddd;
+      font-size: 15px;
+    }
+
+    table.lb tr:first-child td {
+      background: #ffffcc;
+      font-weight: bold;
+    }
+
+    .col-rank {
+      width: 30px;
+      color: #808080;
+      font-weight: bold;
+    }
+    table.lb tr:first-child .col-rank {
+      color: #b8860b;
+    }
+
+    .col-name {
+      max-width: 180px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .col-msg {
+      color: #808080;
+      font-size: 13px;
+      max-width: 160px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .col-time {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      color: #000080;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 32px;
+      color: #808080;
+      font-size: 14px;
+      border: 2px inset #c0c0c0;
+      background: #f0f0f0;
+    }
+
+    .links-box {
+      text-align: center;
+      margin: 16px 0 8px;
+    }
+    .links-box a {
+      display: inline-block;
+      background: #c0c0c0;
+      border: 2px outset #c0c0c0;
+      padding: 3px 12px;
+      text-decoration: none;
+      color: #000;
+      font-size: 13px;
+      margin: 0 2px;
+    }
+    .links-box a:active {
+      border-style: inset;
+    }
+
+    .guestbook {
+      text-align: center;
+      font-size: 12px;
+      color: #808080;
+      margin-top: 12px;
+      padding-top: 8px;
+      border-top: 1px dotted #c0c0c0;
+    }
+
+    .statusbar {
+      background: #c0c0c0;
+      border-top: 1.5px solid #808080;
+      padding: 2px 8px;
+      font-size: 12px;
+      color: #000;
+      display: flex;
+      justify-content: space-between;
+    }
+    .statusbar span {
+      border: 1px inset #c0c0c0;
+      padding: 0 6px;
+    }
+
+    .switcher {
+      max-width: 800px;
+      margin: 8px auto 16px;
+      text-align: center;
+      font-size: 14px;
+      color: #fff;
+    }
+    .switcher a {
+      display: inline-block;
+      background: #c0c0c0;
+      border: 2px outset #c0c0c0;
+      padding: 2px 10px;
+      text-decoration: none;
+      color: #000;
+      font-family: 'VT323', monospace;
+      font-size: 16px;
+      margin: 0 1px;
+    }
+    .switcher a:active {
+      border-style: inset;
+    }
+    .switcher a.current {
+      border-style: inset;
+      background: #a0a0a0;
+    }
+  </style>
+</head>
+<body>
+
+<div class="page-border">
+  <div class="titlebar">
+    <span>Jelly Drift Leaderboard - Netscape Navigator</span>
+    <div class="titlebar-buttons">
+      <span>_</span>
+      <span>□</span>
+      <span>×</span>
+    </div>
+  </div>
+
+  <div class="content-area">
+    <div class="welcome">
+      <h1>~*~ JELLY DRIFT ~*~</h1>
+      <div class="subtitle">OFFICIAL RACE LEADERBOARD</div>
+    </div>
+
+    <hr class="fancy">
+
+    <div class="marquee-bar">
+      <span class="scroll-text">
+        ★ ★ ★ Welcome to the Jelly Drift Leaderboard! Top 3 racers per track displayed! Submit your times in-game! ★ ★ ★
+      </span>
+    </div>
+
+    <div class="construction">
+      <span class="cone"></span>
+      This page is always under construction — new tracks added regularly!
+      <span class="cone"></span>
+    </div>
+
+    <table class="info-table">
+      <tr><td>Webmaster:</td><td>AlexanderHott</td></tr>
+      <tr><td>Last Updated:</td><td>2026</td></tr>
+      <tr><td>Best Viewed In:</td><td>Any Browser (800x600+)</td></tr>
+    </table>
+
+    <hr class="fancy">
+
+    {% if leaderboards | length == 0 %}
+    <div class="empty-state">
+      No race data yet... be the first to submit a time!
+    </div>
+    {% else %}
+      {% for race_map, entries in leaderboards %}
+      <section class="map-section">
+        <div class="map-header">{{ race_map }}</div>
+        <div class="map-body">
+          <table class="lb">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Racer</th>
+                <th>Message</th>
+                <th>Time</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for entry in entries %}
+              <tr>
+                <td class="col-rank">{{ loop.index }}</td>
+                <td class="col-name">{{ entry.runner_name }}</td>
+                <td class="col-msg">{% if loop.first %}{{ entry.runner_message }}{% endif %}</td>
+                <td class="col-time">{{ entry.race_time_formatted }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+      {% endfor %}
+    {% endif %}
+
+    <hr class="fancy">
+
+    <div class="links-box">
+      <a href="https://github.com/alexzorzella/Jelly-Drift/" target="_blank">Get The Game</a>
+      <a href="https://github.com/AlexanderHott/jelly-drift-leaderboard" target="_blank">View Source</a>
+    </div>
+
+    <div class="counter-box">
+      You are visitor #
+      <span class="digits">
+        <span>0</span><span>0</span><span>1</span><span>3</span><span>3</span><span>7</span>
+      </span>
+    </div>
+
+    <div class="guestbook">
+      Sign our <u>Guestbook</u>! | <a href="mailto:webmaster@jellydrift.example">Email Webmaster</a>
+    </div>
+  </div>
+
+  <div class="statusbar">
+    <span>Done</span>
+    <span>Internet Zone</span>
+  </div>
+</div>
+
+<div class="switcher">
+  Design:
+  <a href="/1">1</a>
+  <a href="/2" class="current">2</a>
+  <a href="/3">3</a>
+  <a href="/4">4</a>
+  <a href="/5">5</a>
+  <a href="/">OG</a>
+</div>
+
+</body>
+</html>

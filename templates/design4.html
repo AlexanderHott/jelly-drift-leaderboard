@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>jelly-drift-lb :: terminal</title>
+  <link rel="icon" href="https://github.com/alexzorzella/Jelly-Drift/blob/116c3d9272f2f4e4a00e8ffcc187b1f65fe782e8/Assets/Texture2D/Jelly%20Drift.png?raw=true">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      line-height: 1.6;
+      background: #0a0a0a;
+      color: #33ff33;
+      min-height: 100vh;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.15) 0px,
+        rgba(0, 0, 0, 0.15) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      z-index: 1000;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      background: radial-gradient(ellipse at center, transparent 60%, rgba(0,0,0,0.4) 100%);
+      z-index: 999;
+    }
+
+    .terminal {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 16px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .prompt {
+      color: #33ff33;
+    }
+    .prompt .user {
+      color: #33ccff;
+    }
+    .prompt .host {
+      color: #ff33ff;
+    }
+    .prompt .path {
+      color: #ffcc33;
+    }
+    .prompt .dollar {
+      color: #33ff33;
+    }
+
+    .cmd {
+      color: #fff;
+    }
+
+    .output {
+      color: #33ff33;
+      margin-bottom: 16px;
+    }
+
+    .header-art {
+      color: #33ff33;
+      margin-bottom: 4px;
+      white-space: pre;
+      font-size: 11px;
+      line-height: 1.2;
+    }
+
+    .dim {
+      color: #1a8c1a;
+    }
+
+    .bright {
+      color: #66ff66;
+    }
+
+    .highlight {
+      color: #ffcc33;
+    }
+
+    .error {
+      color: #ff3333;
+    }
+
+    .cyan {
+      color: #33ccff;
+    }
+
+    .separator {
+      color: #1a661a;
+      margin: 8px 0;
+    }
+
+    .map-block {
+      margin-bottom: 16px;
+    }
+
+    .map-title {
+      color: #ffcc33;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .table-header {
+      color: #33ccff;
+      border-bottom: 1px solid #1a661a;
+      padding-bottom: 2px;
+      margin-bottom: 2px;
+    }
+
+    .table-row {
+      display: flex;
+      gap: 0;
+    }
+
+    .table-row.first-place {
+      color: #66ff66;
+      font-weight: 700;
+    }
+
+    .table-row .r-rank {
+      width: 40px;
+      flex-shrink: 0;
+    }
+
+    .table-row .r-name {
+      width: 200px;
+      flex-shrink: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .table-row .r-msg {
+      width: 200px;
+      flex-shrink: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: #1a8c1a;
+    }
+
+    .table-row.first-place .r-msg {
+      color: #33aa33;
+    }
+
+    .table-row .r-time {
+      flex: 1;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .empty-state {
+      color: #1a8c1a;
+      padding: 16px 0;
+    }
+
+    .cursor-blink {
+      display: inline-block;
+      width: 8px;
+      height: 14px;
+      background: #33ff33;
+      animation: blink 1s step-end infinite;
+      vertical-align: middle;
+      margin-left: 2px;
+    }
+
+    @keyframes blink {
+      50% { opacity: 0; }
+    }
+
+    .status-line {
+      margin-top: 16px;
+      padding-top: 8px;
+      border-top: 1px solid #1a661a;
+      color: #1a8c1a;
+      font-size: 11px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .switcher {
+      margin-top: 24px;
+      padding-top: 12px;
+      border-top: 1px solid #1a661a;
+      text-align: center;
+      font-size: 11px;
+      color: #1a661a;
+    }
+    .switcher a {
+      display: inline-block;
+      border: 1px solid #33ff33;
+      padding: 2px 10px;
+      margin: 0 2px;
+      text-decoration: none;
+      color: #33ff33;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      transition: all 0.1s;
+    }
+    .switcher a:hover, .switcher a.current {
+      background: #33ff33;
+      color: #0a0a0a;
+    }
+  </style>
+</head>
+<body>
+
+<div class="terminal">
+  <div class="header-art">
+     ╦╔═╗╦  ╦  ╦ ╦  ╔╦╗╦═╗╦╔═╗╔╦╗
+     ║║╣ ║  ║  ╚╦╝   ║║╠╦╝║╠╣  ║
+    ╚╝╚═╝╩═╝╩═╝ ╩   ═╩╝╩╚═╩╚   ╩
+  </div>
+  <div class="output dim">Leaderboard System v1.0.0 | Rust + Axum + SQLite</div>
+  <div class="separator">────────────────────────────────────────────────────────</div>
+
+  <div>
+    <span class="prompt"><span class="user">racer</span>@<span class="host">jelly-drift</span>:<span class="path">~/leaderboard</span><span class="dollar">$</span></span>
+    <span class="cmd">cat /var/lib/jelly-drift/scoreboard.db --format=table</span>
+  </div>
+
+  <br>
+  <div class="output">
+    <span class="dim">[INFO]</span> Loading leaderboard data...
+    <br>
+    <span class="dim">[INFO]</span> Query: SELECT top 3 per track, ordered by race_time_ms ASC
+    <br>
+    <span class="dim">[INFO]</span> Tracks found: <span class="highlight">{{ leaderboards | length }}</span>
+  </div>
+
+  {% if leaderboards | length == 0 %}
+  <div class="empty-state">
+    <span class="dim">[WARN]</span> No records found in scoreboard. Database is empty.
+  </div>
+  {% else %}
+    {% for race_map, entries in leaderboards %}
+    <div class="map-block">
+      <div class="map-title">┌─ {{ race_map }} ─────────────────────────────────────</div>
+      <div class="table-header">
+        <div class="table-row">
+          <span class="r-rank"> #</span>
+          <span class="r-name">RUNNER</span>
+          <span class="r-msg">MSG</span>
+          <span class="r-time">TIME</span>
+        </div>
+      </div>
+      {% for entry in entries %}
+      <div class="table-row{% if loop.first %} first-place{% endif %}">
+        <span class="r-rank"> {{ loop.index }}</span>
+        <span class="r-name">{{ entry.runner_name }}</span>
+        <span class="r-msg">{% if loop.first %}{{ entry.runner_message }}{% endif %}</span>
+        <span class="r-time">{{ entry.race_time_formatted }}</span>
+      </div>
+      {% endfor %}
+      <div class="dim">└──────────────────────────────────────────────────────</div>
+    </div>
+    {% endfor %}
+  {% endif %}
+
+  <div>
+    <span class="prompt"><span class="user">racer</span>@<span class="host">jelly-drift</span>:<span class="path">~/leaderboard</span><span class="dollar">$</span></span>
+    <span class="cursor-blink"></span>
+  </div>
+
+  <div class="status-line">
+    <span>PID: 1337 | MEM: 12.4MB | CPU: 0.1%</span>
+    <span>github.com/AlexanderHott/jelly-drift-leaderboard</span>
+  </div>
+
+  <div class="switcher">
+    Design:
+    <a href="/1">1</a>
+    <a href="/2">2</a>
+    <a href="/3">3</a>
+    <a href="/4" class="current">4</a>
+    <a href="/5">5</a>
+    <a href="/">original</a>
+  </div>
+</div>
+
+</body>
+</html>

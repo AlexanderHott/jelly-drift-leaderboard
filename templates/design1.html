@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JELLY DRIFT — Leaderboard</title>
+  <link rel="icon" href="https://github.com/alexzorzella/Jelly-Drift/blob/116c3d9272f2f4e4a00e8ffcc187b1f65fe782e8/Assets/Texture2D/Jelly%20Drift.png?raw=true">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      line-height: 1.5;
+      background: #fff;
+      color: #000;
+    }
+
+    .color-bar {
+      display: flex;
+      height: 6px;
+    }
+    .color-bar span {
+      flex: 1;
+    }
+
+    .topnav {
+      border-bottom: 3px solid #000;
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #fff;
+    }
+
+    .topnav-title {
+      font-weight: 700;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+    }
+
+    .topnav-links {
+      display: flex;
+      gap: 4px;
+      margin-left: auto;
+    }
+
+    .topnav-links a {
+      border: 1.5px solid #000;
+      padding: 2px 12px;
+      text-decoration: none;
+      color: #000;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      transition: background 0.1s;
+    }
+    .topnav-links a:hover, .topnav-links a.active {
+      background: #000;
+      color: #fff;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 24px 16px;
+    }
+
+    .page-heading {
+      border-bottom: 3px solid #000;
+      padding-bottom: 6px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .page-heading h1 {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 700;
+    }
+
+    .page-heading .status {
+      font-size: 10px;
+      color: #666;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    .philosophy {
+      border: 1.5px solid #000;
+      padding: 12px 16px;
+      margin-bottom: 24px;
+      display: flex;
+      gap: 32px;
+    }
+
+    .philosophy-left {
+      flex: 1;
+    }
+
+    .philosophy-left blockquote {
+      border-left: 3px solid #000;
+      padding-left: 12px;
+      font-style: italic;
+      font-size: 11px;
+      color: #333;
+      margin-bottom: 8px;
+    }
+
+    .philosophy-right {
+      flex: 1;
+    }
+
+    .philosophy-right h3 {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      border-bottom: 1px solid #000;
+      padding-bottom: 4px;
+      margin-bottom: 6px;
+    }
+
+    .philosophy-right ul {
+      list-style: none;
+      font-size: 10px;
+    }
+    .philosophy-right ul li {
+      border-bottom: 1px solid #ddd;
+      padding: 2px 0;
+    }
+    .philosophy-right ul li:last-child {
+      border-bottom: none;
+    }
+
+    .section-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-weight: 700;
+      color: #000;
+      border-bottom: 2px solid #000;
+      padding-bottom: 3px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .map-section {
+      margin-bottom: 24px;
+    }
+
+    .map-name {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background: #000;
+      color: #fff;
+      display: inline-block;
+      padding: 1px 8px;
+      margin-bottom: 6px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+    }
+
+    thead th {
+      text-align: left;
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-bottom: 2px solid #000;
+      border-top: 1px solid #000;
+      background: #f5f5f0;
+      color: #444;
+    }
+
+    thead th:last-child {
+      text-align: right;
+    }
+
+    tbody td {
+      padding: 4px 8px;
+      border-bottom: 1px solid #ccc;
+      vertical-align: baseline;
+    }
+
+    tbody tr:hover {
+      background: #fffde0;
+    }
+
+    tbody tr:first-child td {
+      font-weight: 700;
+    }
+
+    .col-rank {
+      width: 40px;
+      color: #888;
+      font-weight: 700;
+    }
+    tbody tr:first-child .col-rank {
+      color: #000;
+    }
+
+    .col-name {
+      max-width: 200px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .col-msg {
+      color: #888;
+      font-size: 10px;
+      max-width: 200px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .col-time {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 0;
+      color: #888;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      font-size: 11px;
+      border: 1px dashed #ccc;
+    }
+
+    footer {
+      border-top: 3px solid #000;
+      margin-top: 32px;
+      padding-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #666;
+    }
+
+    footer .badge {
+      background: #2a7b3f;
+      color: #fff;
+      padding: 1px 6px;
+      font-weight: 700;
+      font-size: 8px;
+      letter-spacing: 0.08em;
+    }
+
+    .switcher {
+      margin-top: 32px;
+      padding: 12px 0;
+      border-top: 1px solid #ccc;
+      text-align: center;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #666;
+    }
+    .switcher a {
+      display: inline-block;
+      border: 1px solid #000;
+      padding: 2px 10px;
+      margin: 0 2px;
+      text-decoration: none;
+      color: #000;
+      transition: all 0.1s;
+    }
+    .switcher a:hover, .switcher a.current {
+      background: #000;
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+
+<div class="color-bar">
+  <span style="background:#e00"></span>
+  <span style="background:#e00"></span>
+  <span style="background:#0055e0"></span>
+  <span style="background:#0055e0"></span>
+  <span style="background:#0055e0"></span>
+  <span style="background:#ffe000"></span>
+  <span style="background:#ff8800"></span>
+  <span style="background:#000"></span>
+  <span style="background:#000"></span>
+  <span style="background:#888"></span>
+  <span style="background:#888"></span>
+  <span style="background:#aaa"></span>
+  <span style="background:#ccc"></span>
+  <span style="background:#ddd"></span>
+  <span style="background:#eee"></span>
+</div>
+
+<nav class="topnav">
+  <div class="topnav-title">Jelly Drift</div>
+  <div class="topnav-links">
+    <a href="/" class="active">Leaderboard</a>
+    <a href="https://github.com/alexzorzella/Jelly-Drift/" target="_blank">Game</a>
+    <a href="https://github.com/AlexanderHott/jelly-drift-leaderboard" target="_blank">Source</a>
+  </div>
+</nav>
+
+<div class="container">
+  <div class="page-heading">
+    <h1>Race Leaderboards</h1>
+    <div class="status">System Online &bull; Top 3 Per Track</div>
+  </div>
+
+  <div class="philosophy">
+    <div class="philosophy-left">
+      <blockquote>
+        Jelly Drift &mdash; A driving game where jellies race through tracks,
+        competing for the fastest times. This leaderboard exposes every record faithfully.
+      </blockquote>
+    </div>
+    <div class="philosophy-right">
+      <h3>Leaderboard Principles</h3>
+      <ul>
+        <li>Dense, not sparse.</li>
+        <li>Expose state and inner workings.</li>
+        <li>Performance is design.</li>
+        <li>Don't infantilize users.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="section-label">
+    <span>Scoreboards</span>
+    <span>{{ leaderboards | length }} tracks</span>
+  </div>
+
+  {% if leaderboards | length == 0 %}
+  <div class="empty-state">No race data recorded</div>
+  {% else %}
+    {% for race_map, entries in leaderboards %}
+    <section class="map-section">
+      <div class="map-name">{{ race_map }}</div>
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Runner</th>
+            <th>Message</th>
+            <th>Time</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for entry in entries %}
+          <tr>
+            <td class="col-rank">{{ loop.index }}</td>
+            <td class="col-name">{{ entry.runner_name }}</td>
+            <td class="col-msg">{% if loop.first %}{{ entry.runner_message }}{% endif %}</td>
+            <td class="col-time">{{ entry.race_time_formatted }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+    {% endfor %}
+  {% endif %}
+
+  <footer>
+    <div>&copy; 2026 Jelly Drift Leaderboard. All rights reserved.</div>
+    <div><span class="badge">PROD</span> v1.0.0</div>
+  </footer>
+
+  <div class="switcher">
+    Design:
+    <a href="/1" class="current">1</a>
+    <a href="/2">2</a>
+    <a href="/3">3</a>
+    <a href="/4">4</a>
+    <a href="/5">5</a>
+    <a href="/">original</a>
+  </div>
+</div>
+
+</body>
+</html>

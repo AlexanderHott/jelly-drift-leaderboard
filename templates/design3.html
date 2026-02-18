@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>THE JELLY DRIFT TIMES</title>
+  <link rel="icon" href="https://github.com/alexzorzella/Jelly-Drift/blob/116c3d9272f2f4e4a00e8ffcc187b1f65fe782e8/Assets/Texture2D/Jelly%20Drift.png?raw=true">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=JetBrains+Mono:wght@400;700&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Libre Baskerville', Georgia, serif;
+      font-size: 13px;
+      line-height: 1.5;
+      background: #f5f0e8;
+      color: #1a1a1a;
+    }
+
+    .paper {
+      max-width: 900px;
+      margin: 0 auto;
+      background: #fffef9;
+      border-left: 1px solid #d0c8b0;
+      border-right: 1px solid #d0c8b0;
+      min-height: 100vh;
+    }
+
+    .masthead {
+      text-align: center;
+      padding: 24px 20px 12px;
+      border-bottom: 4px double #000;
+    }
+
+    .masthead-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: #666;
+      margin-bottom: 4px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .masthead h1 {
+      font-family: 'Playfair Display', serif;
+      font-weight: 900;
+      font-size: 48px;
+      letter-spacing: 0.04em;
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+
+    .masthead-motto {
+      font-style: italic;
+      font-size: 11px;
+      color: #555;
+    }
+
+    .masthead-rule {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .masthead-rule span {
+      flex: 1;
+      height: 1px;
+      background: #000;
+    }
+    .masthead-rule .diamond {
+      font-size: 8px;
+    }
+
+    .edition-bar {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 20px;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-family: 'JetBrains Mono', monospace;
+      border-bottom: 1px solid #ccc;
+      color: #555;
+    }
+
+    .main-content {
+      padding: 16px 20px;
+    }
+
+    .headline {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .headline h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.15;
+      margin-bottom: 4px;
+    }
+
+    .headline .deck {
+      font-style: italic;
+      font-size: 14px;
+      color: #444;
+    }
+
+    .columns {
+      column-count: 2;
+      column-gap: 24px;
+      column-rule: 1px solid #ccc;
+    }
+
+    @media (max-width: 640px) {
+      .columns {
+        column-count: 1;
+      }
+    }
+
+    .map-section {
+      break-inside: avoid;
+      margin-bottom: 20px;
+    }
+
+    .map-header {
+      border-bottom: 2px solid #000;
+      padding-bottom: 2px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .map-header h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 16px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .map-header .track-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #888;
+      border: 1px solid #aaa;
+      padding: 0 4px;
+    }
+
+    table.newspaper {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    table.newspaper th {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      text-align: left;
+      padding: 3px 4px;
+      border-bottom: 1px solid #999;
+      color: #666;
+    }
+
+    table.newspaper th:last-child {
+      text-align: right;
+    }
+
+    table.newspaper td {
+      padding: 4px 4px;
+      border-bottom: 1px dotted #ccc;
+      font-size: 12px;
+    }
+
+    table.newspaper tr:last-child td {
+      border-bottom: none;
+    }
+
+    table.newspaper tr:first-child td {
+      font-weight: 700;
+    }
+
+    .col-rank {
+      width: 24px;
+      color: #888;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    table.newspaper tr:first-child .col-rank {
+      color: #1a1a1a;
+    }
+
+    .col-name {
+      max-width: 160px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .col-msg {
+      color: #888;
+      font-style: italic;
+      font-size: 11px;
+      max-width: 140px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .col-time {
+      text-align: right;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      font-style: italic;
+      color: #888;
+      font-size: 14px;
+    }
+
+    .classifieds {
+      border-top: 2px solid #000;
+      margin-top: 20px;
+      padding-top: 12px;
+    }
+
+    .classifieds h4 {
+      font-family: 'Playfair Display', serif;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      text-align: center;
+      margin-bottom: 8px;
+    }
+
+    .classifieds-content {
+      column-count: 2;
+      column-gap: 16px;
+      column-rule: 1px solid #ddd;
+      font-size: 10px;
+      color: #555;
+      line-height: 1.6;
+    }
+
+    .classified-item {
+      break-inside: avoid;
+      margin-bottom: 8px;
+    }
+
+    .classified-item strong {
+      text-transform: uppercase;
+      font-size: 9px;
+      letter-spacing: 0.06em;
+    }
+
+    .paper-footer {
+      border-top: 4px double #000;
+      margin-top: 24px;
+      padding: 8px 20px;
+      display: flex;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #888;
+    }
+
+    .switcher {
+      padding: 16px 20px;
+      text-align: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #888;
+      border-top: 1px solid #ddd;
+    }
+    .switcher a {
+      display: inline-block;
+      border: 1px solid #999;
+      padding: 2px 10px;
+      margin: 0 2px;
+      text-decoration: none;
+      color: #333;
+      background: #fffef9;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+    }
+    .switcher a:hover, .switcher a.current {
+      background: #1a1a1a;
+      color: #fffef9;
+    }
+  </style>
+</head>
+<body>
+
+<div class="paper">
+  <div class="masthead">
+    <div class="masthead-top">
+      <span>Est. 2026</span>
+      <span>Official Record</span>
+    </div>
+    <h1>THE JELLY DRIFT TIMES</h1>
+    <div class="masthead-motto">"All the races that are fit to print"</div>
+    <div class="masthead-rule">
+      <span></span>
+      <div class="diamond">◆</div>
+      <span></span>
+    </div>
+  </div>
+
+  <div class="edition-bar">
+    <span>Tuesday, February 2026</span>
+    <span>Top 3 Per Track</span>
+    <span>Online Edition</span>
+  </div>
+
+  <div class="main-content">
+    <div class="headline">
+      <h2>Race Leaderboards</h2>
+      <div class="deck">A complete record of the fastest jelly racers across all known tracks</div>
+    </div>
+
+    {% if leaderboards | length == 0 %}
+    <div class="empty-state">
+      No race results have been filed. The press awaits your submission.
+    </div>
+    {% else %}
+    <div class="columns">
+      {% for race_map, entries in leaderboards %}
+      <section class="map-section">
+        <div class="map-header">
+          <h3>{{ race_map }}</h3>
+          <span class="track-label">Track</span>
+        </div>
+        <table class="newspaper">
+          <thead>
+            <tr>
+              <th>Pos</th>
+              <th>Name</th>
+              <th>Dispatch</th>
+              <th>Time</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for entry in entries %}
+            <tr>
+              <td class="col-rank">{{ loop.index }}.</td>
+              <td class="col-name">{{ entry.runner_name }}</td>
+              <td class="col-msg">{% if loop.first %}{{ entry.runner_message }}{% endif %}</td>
+              <td class="col-time">{{ entry.race_time_formatted }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </section>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="classifieds">
+      <h4>— Classifieds —</h4>
+      <div class="classifieds-content">
+        <div class="classified-item">
+          <strong>Game Download —</strong>
+          Jelly Drift available free on GitHub.
+          Visit <a href="https://github.com/alexzorzella/Jelly-Drift/" target="_blank">github.com/alexzorzella/Jelly-Drift</a>
+        </div>
+        <div class="classified-item">
+          <strong>Open Source —</strong>
+          This leaderboard is open source.
+          <a href="https://github.com/AlexanderHott/jelly-drift-leaderboard" target="_blank">View the source code.</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="paper-footer">
+    <span>&copy; 2026 The Jelly Drift Times</span>
+    <span>Printed Digitally</span>
+  </div>
+
+  <div class="switcher">
+    Design:
+    <a href="/1">1</a>
+    <a href="/2">2</a>
+    <a href="/3" class="current">3</a>
+    <a href="/4">4</a>
+    <a href="/5">5</a>
+    <a href="/">original</a>
+  </div>
+</div>
+
+</body>
+</html>

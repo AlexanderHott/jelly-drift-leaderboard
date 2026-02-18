@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jelly Drift — General Catalog</title>
+  <link rel="icon" href="https://github.com/alexzorzella/Jelly-Drift/blob/116c3d9272f2f4e4a00e8ffcc187b1f65fe782e8/Assets/Texture2D/Jelly%20Drift.png?raw=true">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      line-height: 1.5;
+      background: #fff;
+      color: #000;
+    }
+
+    .color-bar-top {
+      height: 4px;
+      display: flex;
+    }
+    .color-bar-top span { flex: 1; }
+
+    .site-header {
+      padding: 8px 0;
+      border-bottom: 2px solid #000;
+    }
+
+    .site-header-inner {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .site-logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .site-logo-text {
+      font-weight: 700;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .logo-colors {
+      display: flex;
+      gap: 2px;
+    }
+    .logo-colors span {
+      width: 10px;
+      height: 10px;
+    }
+
+    .site-nav {
+      display: flex;
+      gap: 4px;
+    }
+    .site-nav a {
+      border: 1.5px solid #000;
+      padding: 2px 14px;
+      text-decoration: none;
+      color: #000;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .site-nav a:hover {
+      background: #000;
+      color: #fff;
+    }
+    .site-nav a.nav-active {
+      background: #000;
+      color: #fff;
+    }
+    .site-nav a.nav-active::before {
+      content: "● ";
+      color: #d4a017;
+    }
+
+    .page-rule {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+    .page-rule-bar {
+      height: 3px;
+      background: repeating-linear-gradient(
+        90deg,
+        #e00 0, #e00 3px,
+        #0055e0 3px, #0055e0 6px,
+        #ffe000 6px, #ffe000 9px,
+        #000 9px, #000 12px,
+        #888 12px, #888 15px,
+        #ccc 15px, #ccc 18px,
+        #eee 18px, #eee 21px,
+        #fff 21px, #fff 24px
+      );
+      margin-top: 2px;
+    }
+
+    .container {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .catalog-title {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .catalog-title .subtitle {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: #666;
+      margin-bottom: 4px;
+    }
+
+    .catalog-title .main-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      border: 2px solid #000;
+      display: inline-block;
+      padding: 4px 20px;
+    }
+
+    .section-title {
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding-bottom: 4px;
+      margin-bottom: 4px;
+      position: relative;
+    }
+    .section-title::after {
+      content: '';
+      display: block;
+      width: 60%;
+      height: 1px;
+      background: #000;
+      margin: 4px auto 0;
+    }
+
+    .section-description {
+      text-align: center;
+      font-size: 10px;
+      color: #555;
+      margin-bottom: 12px;
+      max-width: 500px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .catalog-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 24px;
+    }
+
+    .catalog-table thead th {
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      font-weight: 700;
+      padding: 4px 8px;
+      text-align: left;
+      border-bottom: 2px solid #000;
+      border-top: 1px solid #000;
+      background: #fff;
+    }
+
+    .catalog-table thead th:nth-child(4) {
+      text-align: right;
+    }
+
+    .catalog-table thead th:last-child {
+      text-align: center;
+      width: 70px;
+    }
+
+    .catalog-table tbody td {
+      padding: 4px 8px;
+      border-bottom: 1px solid #ddd;
+      font-size: 11px;
+      vertical-align: middle;
+    }
+
+    .catalog-table tbody tr:hover {
+      background: #fffde0;
+    }
+
+    .catalog-table tbody tr.row-winner td {
+      font-weight: 700;
+    }
+
+    .catalog-table tbody tr.section-row td {
+      font-weight: 700;
+      font-size: 10px;
+      padding-top: 10px;
+      border-bottom: 1px solid #aaa;
+      color: #333;
+    }
+
+    .sku-tag {
+      display: inline-block;
+      border: 1.5px solid #888;
+      padding: 0 5px;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      font-family: 'JetBrains Mono', monospace;
+      color: #555;
+    }
+
+    .sku-tag.gold {
+      border-color: #b8860b;
+      color: #8b6914;
+    }
+
+    .sku-tag.green {
+      border-color: #2a7b3f;
+      color: #2a7b3f;
+    }
+
+    .sku-tag.purple {
+      border-color: #6a3d9a;
+      color: #6a3d9a;
+    }
+
+    .time-cell {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .rank-badge {
+      text-align: center;
+    }
+
+    .rank-badge .badge {
+      display: inline-block;
+      padding: 1px 8px;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .rank-badge .badge-gold {
+      background: #d4a017;
+      color: #fff;
+    }
+
+    .rank-badge .badge-silver {
+      background: #999;
+      color: #fff;
+    }
+
+    .rank-badge .badge-bronze {
+      background: #a0522d;
+      color: #fff;
+    }
+
+    .msg-cell {
+      color: #888;
+      font-size: 10px;
+      max-width: 200px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .name-cell {
+      max-width: 200px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px;
+      color: #888;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      border: 1px solid #ddd;
+    }
+
+    .site-footer {
+      border-top: 2px solid #000;
+      margin-top: 20px;
+      padding: 8px 0;
+    }
+
+    .site-footer-inner {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 0 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #888;
+    }
+
+    .footer-badge {
+      display: inline-block;
+      background: #2a7b3f;
+      color: #fff;
+      padding: 1px 6px;
+      font-weight: 700;
+      font-size: 8px;
+      letter-spacing: 0.06em;
+    }
+
+    .footer-version {
+      font-family: 'JetBrains Mono', monospace;
+      border: 1px solid #ccc;
+      padding: 0 4px;
+    }
+
+    .switcher {
+      max-width: 880px;
+      margin: 12px auto;
+      padding: 12px 16px;
+      text-align: center;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #888;
+      border-top: 1px solid #ddd;
+    }
+    .switcher a {
+      display: inline-block;
+      border: 1.5px solid #000;
+      padding: 2px 10px;
+      margin: 0 2px;
+      text-decoration: none;
+      color: #000;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      transition: all 0.1s;
+    }
+    .switcher a:hover, .switcher a.current {
+      background: #d4a017;
+      color: #fff;
+      border-color: #d4a017;
+    }
+  </style>
+</head>
+<body>
+
+<div class="color-bar-top">
+  <span style="background:#e00"></span>
+  <span style="background:#e00"></span>
+  <span style="background:#c00"></span>
+  <span style="background:#0055e0"></span>
+  <span style="background:#0044cc"></span>
+  <span style="background:#0033aa"></span>
+  <span style="background:#ffe000"></span>
+  <span style="background:#ff8800"></span>
+  <span style="background:#000"></span>
+  <span style="background:#000"></span>
+  <span style="background:#333"></span>
+  <span style="background:#555"></span>
+  <span style="background:#777"></span>
+  <span style="background:#999"></span>
+  <span style="background:#aaa"></span>
+  <span style="background:#bbb"></span>
+  <span style="background:#ccc"></span>
+  <span style="background:#ddd"></span>
+  <span style="background:#eee"></span>
+</div>
+
+<header class="site-header">
+  <div class="site-header-inner">
+    <div class="site-logo">
+      <span class="site-logo-text">Jelly Drift</span>
+      <span class="logo-colors">
+        <span style="background:#e00"></span>
+        <span style="background:#0055e0"></span>
+        <span style="background:#ffe000"></span>
+        <span style="background:#000"></span>
+      </span>
+    </div>
+    <nav class="site-nav">
+      <a href="/" class="nav-active">Catalog</a>
+      <a href="https://github.com/alexzorzella/Jelly-Drift/" target="_blank">Game</a>
+      <a href="https://github.com/AlexanderHott/jelly-drift-leaderboard" target="_blank">Source</a>
+    </nav>
+  </div>
+</header>
+
+<div class="page-rule"><div class="page-rule-bar"></div></div>
+
+<div class="container">
+  <div class="catalog-title">
+    <div class="subtitle">Complete leaderboard on one page.</div>
+    <div class="main-title">JELLY DRIFT<br>GENERAL CATALOG</div>
+  </div>
+
+  {% if leaderboards | length == 0 %}
+  <div class="empty-state">No records in the catalog. Submit your first race time in-game.</div>
+  {% else %}
+    {% for race_map, entries in leaderboards %}
+    <div class="section-title">{{ race_map }}</div>
+    <div class="section-description">
+      Top {{ entries | length }} racers on this track.
+    </div>
+
+    <table class="catalog-table">
+      <thead>
+        <tr>
+          <th>SKU</th>
+          <th>Runner</th>
+          <th>Dispatch</th>
+          <th>Time</th>
+          <th>Rank</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for entry in entries %}
+        <tr class="{% if loop.first %}row-winner{% endif %}">
+          <td>
+            <span class="sku-tag {% if loop.first %}gold{% elif loop.index == 2 %}green{% else %}purple{% endif %}">
+              RN-{{ entry.id }}
+            </span>
+          </td>
+          <td class="name-cell">{{ entry.runner_name }}</td>
+          <td class="msg-cell">{% if loop.first %}{{ entry.runner_message }}{% else %}&mdash;{% endif %}</td>
+          <td class="time-cell">{{ entry.race_time_formatted }}</td>
+          <td class="rank-badge">
+            {% if loop.first %}
+              <span class="badge badge-gold">1ST</span>
+            {% elif loop.index == 2 %}
+              <span class="badge badge-silver">2ND</span>
+            {% else %}
+              <span class="badge badge-bronze">3RD</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% endfor %}
+  {% endif %}
+</div>
+
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <span>&copy; 2026 JELLY DRIFT. ALL RIGHTS RESERVED.</span>
+    <span>
+      <span class="footer-badge">PROD</span>
+      <span class="footer-version">V1.0.0</span>
+    </span>
+  </div>
+</footer>
+
+<div class="switcher">
+  Design:
+  <a href="/1">1</a>
+  <a href="/2">2</a>
+  <a href="/3">3</a>
+  <a href="/4">4</a>
+  <a href="/5" class="current">5</a>
+  <a href="/">original</a>
+</div>
+
+</body>
+</html>
