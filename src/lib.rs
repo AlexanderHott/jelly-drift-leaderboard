@@ -66,6 +66,19 @@ struct LeaderboardEntry {
     runner_name: String,
     runner_message: String,
     race_time_ms: i64,
+    race_time_formatted: String,
+}
+
+fn format_race_time(ms: i64) -> String {
+    let total_ms = ms.unsigned_abs();
+    let minutes = total_ms / 60_000;
+    let seconds = (total_ms % 60_000) / 1000;
+    let millis = total_ms % 1000;
+    if minutes > 0 {
+        format!("{minutes}m {seconds:02}s {millis:03}ms")
+    } else {
+        format!("{seconds}s {millis:03}ms")
+    }
 }
 
 #[derive(Debug, Serialize)]
@@ -218,6 +231,7 @@ async fn load_leaderboards(
                 id: row.id,
                 runner_name: row.runner_name,
                 runner_message: row.runner_message,
+                race_time_formatted: format_race_time(row.race_time_ms),
                 race_time_ms: row.race_time_ms,
             });
     }
