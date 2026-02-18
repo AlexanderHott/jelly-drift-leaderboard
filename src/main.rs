@@ -1,17 +1,16 @@
 use anyhow::{Context, Result};
-use axum::{
-    Json, Router,
-    extract::State,
-    http::StatusCode,
-    routing::get,
-};
+use axum::{Json, Router, extract::State, http::StatusCode, routing::get};
 use hmac::{Hmac, Mac};
 use serde::{Deserialize, Serialize};
 use sha2::Sha256;
-use sqlx::{FromRow, sqlite::SqlitePool};
+use sqlx::{
+    FromRow,
+    sqlite::{SqliteConnectOptions, SqliteJournalMode, SqlitePool, SqlitePoolOptions},
+};
 use std::{
     collections::BTreeMap,
     env,
+    str::FromStr,
     time::{SystemTime, UNIX_EPOCH},
 };
 
@@ -71,20 +70,32 @@ struct LeaderboardResponse {
 async fn main() -> Result<()> {
     dotenvy::dotenv().context("loading .env file")?;
     tracing_subscriber::fmt::init();
-    let database_url = env::var("DATABASE_URL")?;
+    let database_url = env::var("DATABASE_URL").context("loading DATABASE_URL from env")?;
     let secret = env::var("SECRET").context("loading SECRET from env")?;
+    let connect_options = SqliteConnectOptions::from_str(&database_url)
+        .context("parsing DATABASE_URL as sqlite connection options")?
+        .create_if_missing(true)
+        .journal_mode(SqliteJournalMode::Wal)
+        .foreign_keys(true);
 
-    let db_connection = SqlitePool::connect(&database_url)
+    let db_pool = SqlitePoolOptions::new()
+        .max_connections(5)
+        .connect_with(connect_options)
         .await
         .context("connecting to sqlite")?;
 
-    let state = AppState {
-        db_pool: db_connection,
-        secret,
-    };
+    sqlx::migrate!("./migrations")
+        .run(&db_pool)
+        .await
+        .context("running migrations")?;
+
+    let state = AppState { db_pool, secret };
 
     let app = Router::new()
-        .route("/api/v1/leaderboard", get(get_leaderboard).post(submit_leaderboard))
+        .route(
+            "/api/v1/leaderboard",
+            get(get_leaderboard).post(submit_leaderboard),
+        )
         .with_state(state);
 
     let listener = tokio::net::TcpListener::bind("0.0.0.0:3000")
