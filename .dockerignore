@@ -1,0 +1,10 @@
+database.db*
+target/
+.github/
+
+.idea/
+.vscode/
+.cursor/
+
+.env*
+*.md
