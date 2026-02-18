@@ -1,6 +1,5 @@
 use anyhow::{Context, Result};
 use std::env;
-use std::io::ErrorKind;
 
 #[tokio::main]
 async fn main() -> Result<()> {

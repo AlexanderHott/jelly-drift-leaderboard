@@ -1,5 +1,11 @@
 use anyhow::{Context, Result};
-use axum::{Json, Router, extract::State, http::StatusCode, response::Html, routing::get};
+use axum::{
+    Json, Router,
+    extract::{Path, State},
+    http::StatusCode,
+    response::Html,
+    routing::get,
+};
 use hmac::{Hmac, Mac};
 use serde::{Deserialize, Serialize};
 use sha2::Sha256;
@@ -157,13 +163,20 @@ async fn get_leaderboard(
 async fn get_root(
     State(state): State<AppState>,
 ) -> Result<Html<String>, (StatusCode, Json<ErrorResponse>)> {
+    render_template(&state, "index.html").await
+}
+
+async fn render_template(
+    state: &AppState,
+    template_name: &str,
+) -> Result<Html<String>, (StatusCode, Json<ErrorResponse>)> {
     let leaderboards = load_leaderboards(&state.db_pool).await?;
 
     let mut context = TeraContext::new();
     context.insert("leaderboards", &leaderboards);
     let html = Tera::new(&state.template_glob)
         .map_err(internal_error)?
-        .render("index.html", &context)
+        .render(template_name, &context)
         .map_err(internal_error)?;
 
     Ok(Html(html))

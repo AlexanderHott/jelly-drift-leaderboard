@@ -1,44 +1,261 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Jelly Drift Leaderboard</title>
+  <meta name="description" content="jelly drift leaderboard">
+  <title>jelly drift</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Ubuntu+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
-</head>
-<body>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;700&display=swap" rel="preconnect stylesheet">
+  <link rel="icon"
+    href="https://github.com/alexzorzella/Jelly-Drift/blob/116c3d9272f2f4e4a00e8ffcc187b1f65fe782e8/Assets/Texture2D/Jelly%20Drift.png?raw=true">
   <style>
-    * {
-      font-family: 'Ubuntu Mono', monospace;
+    :root {
+      --radius: 0.625rem;
+      --background: oklch(1 0 0);
+      --foreground: oklch(0.145 0 0);
+      --card: oklch(1 0 0);
+      --card-foreground: oklch(0.145 0 0);
+      --popover: oklch(1 0 0);
+      --popover-foreground: oklch(0.145 0 0);
+      --primary: oklch(0.205 0 0);
+      --primary-foreground: oklch(0.985 0 0);
+      --secondary: oklch(0.97 0 0);
+      --secondary-foreground: oklch(0.205 0 0);
+      --muted: oklch(0.97 0 0);
+      --muted-foreground: oklch(0.556 0 0);
+      --accent: oklch(0.97 0 0);
+      --accent-foreground: oklch(0.205 0 0);
+      --destructive: oklch(0.577 0.245 27.325);
+      --border: oklch(0.922 0 0);
+      --input: oklch(0.922 0 0);
+      --ring: oklch(0.708 0 0);
     }
+
     @media (prefers-color-scheme: dark) {
-      body {
-        background-color: #121212;
-        color: #ffffff;
+      :root {
+        --background: oklch(0.145 0 0);
+        --foreground: oklch(0.985 0 0);
+        --card: oklch(0.205 0 0);
+        --card-foreground: oklch(0.985 0 0);
+        --popover: oklch(0.205 0 0);
+        --popover-foreground: oklch(0.985 0 0);
+        --primary: oklch(0.922 0 0);
+        --primary-foreground: oklch(0.205 0 0);
+        --secondary: oklch(0.269 0 0);
+        --secondary-foreground: oklch(0.985 0 0);
+        --muted: oklch(0.269 0 0);
+        --muted-foreground: oklch(0.708 0 0);
+        --accent: oklch(0.269 0 0);
+        --accent-foreground: oklch(0.985 0 0);
+        --destructive: oklch(0.704 0.191 22.216);
+        --border: oklch(1 0 0 / 10%);
+        --input: oklch(1 0 0 / 15%);
+        --ring: oklch(0.556 0 0);
       }
     }
-  </style>
-  <h1>Jelly Drift Leaderboard</h1>
 
-  {% if leaderboards | length == 0 %}
-    <p>No leaderboard entries yet.</p>
-  {% else %}
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--background);
+      color: var(--foreground);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page {
+      max-width: 660px;
+      margin: 0 auto;
+      padding: 48px 20px 96px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 40px;
+    }
+
+    .title {
+      font-weight: 400;
+      font-size: 13px;
+      color: var(--muted-foreground);
+
+      & b {
+        color: var(--foreground);
+        font-weight: 700;
+      }
+    }
+
+    .ver {
+      font-size: 11px;
+      color: var(--muted-foreground);
+    }
+
+    .map {
+      margin-bottom: 32px;
+    }
+
+    .map-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--foreground);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 8px;
+    }
+
+    .tbl {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .tbl th {
+      font-size: 10px;
+      font-weight: 400;
+      color: var(--muted-foreground);
+      text-align: left;
+      padding: 4px 0;
+      border-bottom: 1px solid var(--border);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    .tbl th:last-child {
+      text-align: right;
+    }
+
+    .tbl td {
+      padding: 6px 0;
+      border-bottom: 1px solid var(--border);
+      vertical-align: baseline;
+    }
+
+    .tbl tr:last-child td {
+      border-bottom: none;
+    }
+
+    .c-pos {
+      width: 32px;
+      color: var(--muted-foreground);
+      font-weight: 700;
+    }
+
+    .tbl tr:first-child .c-pos {
+      color: var(--foreground);
+    }
+
+    .c-name {
+      font-weight: 400;
+      color: var(--foreground);
+      max-width: 200px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .tbl tr:first-child .c-name {
+      color: var(--foreground);
+      font-weight: 700;
+    }
+
+    .c-msg {
+      color: var(--muted-foreground);
+      font-size: 12px;
+      max-width: 180px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .c-time {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      color: var(--muted-foreground);
+    }
+
+    .tbl tr:first-child .c-time {
+      color: var(--foreground);
+    }
+
+    .empty {
+      color: var(--muted-foreground);
+      padding: 48px 0;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page">
+    <header>
+      <div class="title">
+        <b>
+          <a href="https://github.com/alexzorzella/Jelly-Drift/" target="_blank">
+            jelly drift</a>
+        </b>
+        leaderboard
+      </div>
+      <div class="ver">
+        <a href="https://github.com/AlexanderHott/jelly-drift-leaderboard" target="_blank">
+          <svg viewBox="0 0 1024 1024" fill="none" width="16" height="16">
+            <title>GitHub Repository AlexanderHott/jelly-drift-leaderboard</title>
+            <path fill-rule="evenodd" clip-rule="evenodd"
+              d="M8 0C3.58 0 0 3.58 0 8C0 11.54 2.29 14.53 5.47 15.59C5.87 15.66 6.02 15.42 6.02 15.21C6.02 15.02 6.01 14.39 6.01 13.72C4 14.09 3.48 13.23 3.32 12.78C3.23 12.55 2.84 11.84 2.5 11.65C2.22 11.5 1.82 11.13 2.49 11.12C3.12 11.11 3.57 11.7 3.72 11.94C4.44 13.15 5.59 12.81 6.05 12.6C6.12 12.08 6.33 11.73 6.56 11.53C4.78 11.33 2.92 10.64 2.92 7.58C2.92 6.71 3.23 5.99 3.74 5.43C3.66 5.23 3.38 4.41 3.82 3.31C3.82 3.31 4.49 3.1 6.02 4.13C6.66 3.95 7.34 3.86 8.02 3.86C8.7 3.86 9.38 3.95 10.02 4.13C11.55 3.09 12.22 3.31 12.22 3.31C12.66 4.41 12.38 5.23 12.3 5.43C12.81 5.99 13.12 6.7 13.12 7.58C13.12 10.65 11.25 11.33 9.47 11.53C9.76 11.78 10.01 12.26 10.01 13.01C10.01 14.08 10 14.94 10 15.21C10 15.42 10.15 15.67 10.55 15.59C13.71 14.53 16 11.53 16 8C16 3.58 12.42 0 8 0Z"
+              transform="scale(64)" fill="var(--muted-foreground)" />
+          </svg>
+        </a>
+      </div>
+    </header>
+
+    {% if leaderboards | length == 0 %}
+    <div class="empty">no data</div>
+    {% else %}
+    <main>
+
     {% for race_map, entries in leaderboards %}
-      <section>
-        <h2>{{ race_map }}</h2>
-        <ol>
+    <section class="map">
+      <div class="map-label">{{ race_map }}</div>
+      <table class="tbl">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>name</th>
+            <th>msg</th>
+            <th>ms</th>
+          </tr>
+        </thead>
+        <tbody>
           {% for entry in entries %}
-            <li>
-              <strong>{{ entry.runner_name }}</strong>
-              ({{ entry.race_time_ms }} ms)
-              - {{ entry.runner_message }}
-            </li>
+          <tr>
+            <td class="c-pos">{{ loop.index }}</td>
+            <td class="c-name">{{ entry.runner_name }}</td>
+            <td class="c-msg">{{ entry.runner_message }}</td>
+            <td class="c-time">{{ entry.race_time_ms }}</td>
+          </tr>
           {% endfor %}
-        </ol>
-      </section>
+        </tbody>
+      </table>
+    </section>
     {% endfor %}
-  {% endif %}
+    </main>
+    {% endif %}
+  </div>
 </body>
+
 </html>
